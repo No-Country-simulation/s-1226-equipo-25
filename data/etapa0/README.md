@@ -16,7 +16,6 @@ Los datasets se encuentran alojados en Google Drive debido al tamaño de los arc
 | `transacciones.csv` | Registros originales de transacciones financieras (RAW). |
 | `catalogo_comercios.csv` | Catálogo de comercios y tarifas históricas. |
 | `diccionario_datos.xlsx` | Definición de variables y metodología. |
-| `LEEME.txt` | Información complementaria del dataset. |
 
 ## Características de los datos
 
