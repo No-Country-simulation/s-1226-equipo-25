@@ -1,10 +1,10 @@
 # Finance AI — Datasets
 
-Esta carpeta contiene la documentación y el acceso a los conjuntos de datos originales utilizados para desarrollar el proyecto Finance AI.
+Esta carpeta contiene la documentación y el acceso a los conjuntos de datos utilizados para desarrollar el proyecto Finance AI.
 
 ## 📂 Acceso a los datos originales
 
-Los datasets se encuentran alojados en Google Drive debido al tamaño de los archivos.
+Los archivos se encuentran alojados en Google Drive debido al tamaño de los datasets.
 
 ### 👉 [ACCEDER Y DESCARGAR LOS DATASETS ORIGINALES](https://drive.google.com/drive/folders/1jB2b2erMd498mnkOS6AwIgV60XDoohDW?hl=es)
 
@@ -14,21 +14,22 @@ Los datasets se encuentran alojados en Google Drive debido al tamaño de los arc
 |---|---|
 | `usuarios.csv` | Información demográfica y financiera de los usuarios. |
 | `transacciones.csv` | Registros originales de transacciones financieras (RAW). |
-| `catalogo_comercios.csv` | Catálogo de comercios y tarifas históricas. |
-| `diccionario_datos.xlsx` | Definición de variables y metodología. |
+| `catalogo_comercios.csv` | Información y clasificación de los comercios. |
+| `catalogo_tarifas.csv` | Tarifas históricas y reglas de precios de los comercios. |
+| `diccionario_datos.xlsx` | Definición de variables, estructuras y metodología de los datasets. |
 
 ## Características de los datos
 
 - País de referencia: Argentina.
 - Moneda: pesos argentinos (ARS).
-- Período: 2025.
+- Período de referencia: 2025.
 - Datos sintéticos generados para fines educativos y de desarrollo.
 
 ## Consideraciones metodológicas
 
-Los datos originales se conservan sin aplicar procesos propios de limpieza o transformación.
+Los archivos originales se conservan de forma independiente y sin aplicar procesos propios de limpieza o transformación.
 
-Esto permite desarrollar y documentar posteriormente:
+Esto permite desarrollar posteriormente:
 
 1. Análisis exploratorio de datos (EDA).
 2. Evaluación de calidad de datos.
@@ -42,7 +43,7 @@ Esto permite desarrollar y documentar posteriormente:
 
 **Etapa 0 — Organización de datos completada.**
 
-Los archivos están organizados y documentados. El procesamiento y la limpieza se realizarán en las siguientes etapas del proyecto.
+Los archivos están organizados y documentados. La limpieza, transformación y preparación se realizarán en las siguientes etapas del proyecto.
 
 ---
 
