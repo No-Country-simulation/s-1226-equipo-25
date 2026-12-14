@@ -6,6 +6,7 @@ import com.financeai.dto.AnalisisFinancieroResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import org.springframework.stereotype.Component;
+import com.financeai.config.EnvConfig;
 
 
 @Component
@@ -15,7 +16,7 @@ public class InferenciaAiClient {
 
     public InferenciaAiClient() {
     this.restClient = RestClient.builder()
-            .baseUrl("http://localhost:8000")
+            .baseUrl(EnvConfig.get("URL_MODEL", "localhost:3000"))
             .build();
 }
 
