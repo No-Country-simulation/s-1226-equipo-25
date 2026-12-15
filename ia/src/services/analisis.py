@@ -21,13 +21,6 @@ from src.schemas.analisis import (
 )
 from src.services.ia import analizar_con_ia
 
-# Puntos que aporta la frecuencia de ahorro declarada por el usuario (máx. 2).
-PUNTOS_AHORRO = {
-    FrecuenciaAhorro.ALTA: 2,
-    FrecuenciaAhorro.MEDIA: 1,
-    FrecuenciaAhorro.BAJA: 0
-}
-
 # Respuesta de respaldo cuando la IA no está disponible.
 CATEGORIA_RESPALDO = "Otros"
 RECOMENDACION_RESPALDO = (
@@ -35,12 +28,18 @@ RECOMENDACION_RESPALDO = (
     "Revisa tus gastos del mes e intenta de nuevo más tarde."
 )
 
+# Puntos que aporta la frecuencia de ahorro declarada por el usuario (máx. 2).
+PUNTOS_AHORRO = {
+    FrecuenciaAhorro.ALTA: 2,
+    FrecuenciaAhorro.MEDIA: 1,
+    FrecuenciaAhorro.BAJA: 0
+}
 
 def calcular_puntos(data: AnalisisRequest, porcentaje_gasto: float) -> Puntos:
     # puntos ahorro
     ahorro = PUNTOS_AHORRO[data.frecuencia_ahorro]
     
-    # puntos endeudamiento
+    # puntos de nivel de endeudamiento
     if data.nivel_endeudamiento < 30:
         endeudamiento = 2
     elif data.nivel_endeudamiento <= 50:
@@ -48,7 +47,7 @@ def calcular_puntos(data: AnalisisRequest, porcentaje_gasto: float) -> Puntos:
     else:
         endeudamiento = 0
 
-    # puntos gastos
+    # puntos de porcentaje de gastos de todas las transacciones
     if porcentaje_gasto < 50:
         gasto = 2
     elif porcentaje_gasto <= 80:
@@ -86,7 +85,7 @@ def resumir_gastos(
 
 
 async def analizar(data: AnalisisRequest) -> AnalisisResponse:
-    # 1) Total gastado y qué porcentaje del ingreso mensual representa.
+    # Total gastado y qué porcentaje del ingreso mensual representa.
     total_gastos = round(sum(t.valor for t in data.transacciones), 2)
     porcentaje_gasto = round(total_gastos / data.ingreso_mensual * 100, 2)
     indicadores = Indicadores(
@@ -96,14 +95,14 @@ async def analizar(data: AnalisisRequest) -> AnalisisResponse:
         porcentaje_gasto=porcentaje_gasto,
     )
 
-    # 2) y 3) Puntos, perfil y probabilidad: siempre por reglas.
+    # Puntos, perfil y probabilidad: siempre por reglas.
     puntos = calcular_puntos(data, porcentaje_gasto)
     perfil = perfil_desde_puntos(puntos.total)
 
-    # 4) Categorías y recomendaciones con IA.
+    # Categorías y recomendaciones con IA.
     resultado = await analizar_con_ia(data, indicadores, puntos, perfil)
 
-    # 5) Si la IA falló, respuesta de respaldo.
+    # Si la IA falló, respuesta de respaldo.
     if resultado is None:
         categorias = [CATEGORIA_RESPALDO] * len(data.transacciones)
         recomendaciones = [RECOMENDACION_RESPALDO]
