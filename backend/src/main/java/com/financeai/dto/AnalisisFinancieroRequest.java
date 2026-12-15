@@ -20,7 +20,7 @@ public class AnalisisFinancieroRequest {
     
     @NotNull(message = "Nivel de endeudamiento es obligatorio")
     @DecimalMin(value = "0.0", message = "Nivel de endeudamiento minimo es 0")
-    @DecimalMax(value = "100.0", message = "Nivel de endeudamiento minimo es 100")
+    @DecimalMax(value = "100.0", message = "Nivel de endeudamiento maximo es 100")
     private int nivel_endeudamiento;
     
     @NotNull(message = "Frecuancia de ahorro es obligatorio")

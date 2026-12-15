@@ -1,8 +1,10 @@
 package com.financeai.exception;
 
 import com.financeai.dto.ErrorResponse;
+import jakarta.validation.ConstraintViolationException;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -44,5 +46,30 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException ex) {
+
+        Map<String, String> details = new HashMap<>();
+
+        ex.getConstraintViolations().forEach(violation -> {
+            String campo = violation.getPropertyPath().toString();
+            String mensaje = violation.getMessage();
+
+            details.put(campo, mensaje);
+
+            System.err.println(campo + ": " + mensaje);
+        });
+
+        ErrorResponse response = new ErrorResponse(
+                502,
+                "Bad Gateway",
+                "Agente IA devolvió una respuesta inválida",
+                details
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
     }
 }
