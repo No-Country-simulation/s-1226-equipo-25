@@ -1,0 +1,6 @@
+{
+  "include": ["ia"],
+  "venvPath": "ia",
+  "venv": ".venv",
+  "executionEnvironments": [{ "root": "ia" }]
+}
