@@ -18,7 +18,7 @@ public class AnalisisFinancieroResponse {
         regexp = "SALUDABLE|EN OBSERVACION|EN RIESGO",
         message = "La frecuencia debe ser SALUDABLE, EN OBSERVACION o EN RIESGO"
     )
-    private String perfilFinanciero;
+    private String perfil_financiero;
     
     @NotNull(message = "Probabilidad es obligatorio")
     @DecimalMin(value = "0.0", message = "Probabilidad minimo es 0")
@@ -26,7 +26,7 @@ public class AnalisisFinancieroResponse {
     private Double probabilidad;
     
     @NotEmpty(message = "Resumen gastos es obligatorio")
-    private Map<String,Double> resumenGastos;
+    private Map<String,Double> resumen_gastos;
     
     @NotNull(message = "Indicadores no puede estar vacia")
     @Valid

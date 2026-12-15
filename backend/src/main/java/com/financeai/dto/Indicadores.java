@@ -13,21 +13,21 @@ public class Indicadores {
     
     @NotNull(message = "Ingreso mensual es obligatorio")
     @PositiveOrZero(message = "Ingreso mensual debe ser mayor o igual a 0")
-    private double ingresoMensual;
+    private double ingreso_mensual;
     
     @NotNull(message = "Total gastos es obligatorio")
     @DecimalMin(value = "0.0", message = "Nivel de endeudamiento minimo es 0")
-    private double totalGastos;
+    private double total_gastos;
     
     @NotNull(message = "Nivel de endeudamiento es obligatorio")
     @DecimalMin(value = "0.0", message = "Nivel de endeudamiento minimo es 0")
     @DecimalMax(value = "100.0", message = "Nivel de endeudamiento maximo es 100")
-    private double nivelEndeudamiento;
+    private double nivel_endeudamiento;
     
     @NotNull(message = "Frecuancia de ahorro es obligatorio")
     @Pattern(
         regexp = "ALTA|MEDIA|BAJA",
         message = "La frecuencia debe ser ALTA, MEDIA o BAJA"
     )
-    private String frecuenciaAhorro;
+    private String frecuencia_ahorro;
 }
