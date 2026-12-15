@@ -17,7 +17,7 @@ DATA = AnalisisRequest(
     ],
 )
 INDICADORES = Indicadores(
-    ingreso_mensual=2000, total_gastos=700, nivel_endeudamiento=35, porcentaje_gasto=35
+    frecuencia_ahorro="MEDIA", ingreso_mensual=2000, total_gastos=700, nivel_endeudamiento=35
 )
 PUNTOS = Puntos(ahorro=1, endeudamiento=1, gasto=2)
 PERFIL = PerfilFinanciero.EN_OBSERVACION

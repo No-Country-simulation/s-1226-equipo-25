@@ -30,12 +30,11 @@ Backend ──(request JSON)──▶ IA: POST /resumen-analisis-ia ──(respo
 
 | Campo               | Qué es                                                                  |
 | ------------------- | ----------------------------------------------------------------------- |
-| `indicadores`       | ingreso, total gastado, endeudamiento y `porcentaje_gasto` calculado    |
+| `indicadores`       | frecuencia de ahorro, ingreso, total gastado y endeudamiento            |
 | `perfil_financiero` | `SALUDABLE`, `EN_OBSERVACION` o `EN_RIESGO`                             |
 | `probabilidad`      | confianza en el perfil (0.6 = caso dudoso, 1.0 = caso muy claro)        |
 | `recomendaciones`   | consejos de la IA según los factores con menos puntos                   |
 | `resumen_gastos`    | total por categoría; la IA nombra las categorías (no son fijas)         |
-| `fuente`            | `"ia"` o `"respaldo"` (la IA no respondió, ver al final)                |
 
 ## Cómo se decide el perfil
 
@@ -88,10 +87,10 @@ Ingreso alto respecto a sus gastos, poca deuda y ahorra con frecuencia.
 ```json
 {
   "indicadores": {
+    "frecuencia_ahorro": "ALTA",
     "ingreso_mensual": 3000.0,
     "total_gastos": 1200.0,
-    "nivel_endeudamiento": 15.0,
-    "porcentaje_gasto": 40.0
+    "nivel_endeudamiento": 15.0
   },
   "perfil_financiero": "SALUDABLE",
   "probabilidad": 1.0,
@@ -105,8 +104,7 @@ Ingreso alto respecto a sus gastos, poca deuda y ahorra con frecuencia.
     "Transporte": 60.0,
     "Entretenimiento": 15.0,
     "Educación": 125.0
-  },
-  "fuente": "ia"
+  }
 }
 ```
 
@@ -144,10 +142,10 @@ Está bien pero en el límite: deuda moderada, ahorra a veces y gasta gran parte
 ```json
 {
   "indicadores": {
+    "frecuencia_ahorro": "MEDIA",
     "ingreso_mensual": 2000.0,
     "total_gastos": 1400.0,
-    "nivel_endeudamiento": 35.0,
-    "porcentaje_gasto": 70.0
+    "nivel_endeudamiento": 35.0
   },
   "perfil_financiero": "EN_OBSERVACION",
   "probabilidad": 0.6,
@@ -162,8 +160,7 @@ Está bien pero en el límite: deuda moderada, ahorra a veces y gasta gran parte
     "Transporte": 120.0,
     "Entretenimiento": 10.0,
     "Regalos": 120.0
-  },
-  "fuente": "ia"
+  }
 }
 ```
 
@@ -201,10 +198,10 @@ Mucha deuda, no ahorra y gasta casi todo lo que gana.
 ```json
 {
   "indicadores": {
+    "frecuencia_ahorro": "BAJA",
     "ingreso_mensual": 1500.0,
     "total_gastos": 1350.0,
-    "nivel_endeudamiento": 60.0,
-    "porcentaje_gasto": 90.0
+    "nivel_endeudamiento": 60.0
   },
   "perfil_financiero": "EN_RIESGO",
   "probabilidad": 1.0,
@@ -220,8 +217,7 @@ Mucha deuda, no ahorra y gasta casi todo lo que gana.
     "Transporte": 180.0,
     "Entretenimiento": 120.0,
     "Salud": 100.0
-  },
-  "fuente": "ia"
+  }
 }
 ```
 
@@ -260,10 +256,10 @@ recomendación genérica. Ejemplo con el request del caso EN_OBSERVACION:
 ```json
 {
   "indicadores": {
+    "frecuencia_ahorro": "MEDIA",
     "ingreso_mensual": 2000.0,
     "total_gastos": 1400.0,
-    "nivel_endeudamiento": 35.0,
-    "porcentaje_gasto": 70.0
+    "nivel_endeudamiento": 35.0
   },
   "perfil_financiero": "EN_OBSERVACION",
   "probabilidad": 0.6,
@@ -272,10 +268,6 @@ recomendación genérica. Ejemplo con el request del caso EN_OBSERVACION:
   ],
   "resumen_gastos": {
     "Otros": 1400.0
-  },
-  "fuente": "respaldo"
+  }
 }
 ```
-
-El backend puede usar `fuente` para decidir qué mostrar (por ejemplo, ocultar el gráfico de
-categorías cuando es `"respaldo"`).

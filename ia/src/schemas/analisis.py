@@ -1,7 +1,6 @@
 from enum import StrEnum
-from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class FrecuenciaAhorro(StrEnum):
@@ -22,6 +21,25 @@ class Transaccion(BaseModel):
 
 
 class AnalisisRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "ingreso_mensual": 3000,
+                    "nivel_endeudamiento": 15,
+                    "frecuencia_ahorro": "ALTA",
+                    "transacciones": [
+                        {"descripcion": "Arriendo departamento", "valor": 700},
+                        {"descripcion": "Supermercado semanal", "valor": 300},
+                        {"descripcion": "Metro mensual", "valor": 60},
+                        {"descripcion": "Netflix", "valor": 15},
+                        {"descripcion": "Curso de ingles", "valor": 125},
+                    ],
+                }
+            ]
+        }
+    )
+
     ingreso_mensual: float = Field(gt=0)
     nivel_endeudamiento: float = Field(ge=0, le=100, description="Porcentaje del ingreso (0-100)")
     frecuencia_ahorro: FrecuenciaAhorro
@@ -34,10 +52,10 @@ class AnalisisRequest(BaseModel):
 
 
 class Indicadores(BaseModel):
+    frecuencia_ahorro: FrecuenciaAhorro
     ingreso_mensual: float
     total_gastos: float
     nivel_endeudamiento: float
-    porcentaje_gasto: float
 
 
 class Puntos(BaseModel):
@@ -58,7 +76,3 @@ class AnalisisResponse(BaseModel):
     probabilidad: float
     recomendaciones: list[str]
     resumen_gastos: dict[str, float]
-    fuente: Literal["ia", "respaldo"] = Field(
-        description="'ia' si categorías y recomendaciones vienen de OpenRouter; "
-        "'respaldo' si la IA no respondió y se usó la respuesta mínima."
-    )

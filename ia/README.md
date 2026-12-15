@@ -53,7 +53,7 @@ deactivate
 | `OPENROUTER_MODEL`   | ID del modelo; los terminados en `:free` no tienen costo | `meta/muse-ember-1.1:free` |
 | `OPENROUTER_TIMEOUT` | segundos máximos de espera                               | `20`                       |
 
-Sin API key, o si la IA falla o tarda, el endpoint igual responde con `"fuente": "respaldo"`:
+Sin API key, o si la IA falla o tarda, el endpoint igual responde 200 con una respuesta de respaldo:
 perfil e indicadores exactos, gastos en "Otros" y una recomendación genérica.
 Ver ejemplos en [docs/ejemplos-perfiles.md](docs/ejemplos-perfiles.md).
 

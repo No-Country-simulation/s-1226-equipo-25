@@ -3,9 +3,11 @@
 Resumen del flujo de `analizar`:
     1. Calcula el total de gastos y qué porcentaje del ingreso se gasta.
     2. Asigna puntos (0 a 6) según tres factores: ahorro, endeudamiento y gasto.
-    3. Convierte los puntos en un perfil (SALUDABLE, EN_OBSERVACION o EN_RIESGO) y una "probabilidad" (confianza en el perfil asignado).
+    3. Convierte los puntos en un perfil (SALUDABLE, EN_OBSERVACION o EN_RIESGO) y una
+       "probabilidad" (confianza en el perfil asignado).
     4. Pide a la IA que categorice cada transacción y redacte recomendaciones.
-    5. Si la IA no responde, devuelve la respuesta de respaldo: todos los gastos en "Otros" y una recomendación genérica.
+    5. Si la IA no responde, devuelve la respuesta de respaldo: todos los gastos en "Otros"
+       y una recomendación genérica.
 """
 
 from collections.abc import Sequence
@@ -29,16 +31,13 @@ RECOMENDACION_RESPALDO = (
 )
 
 # Puntos que aporta la frecuencia de ahorro declarada por el usuario (máx. 2).
-PUNTOS_AHORRO = {
-    FrecuenciaAhorro.ALTA: 2,
-    FrecuenciaAhorro.MEDIA: 1,
-    FrecuenciaAhorro.BAJA: 0
-}
+PUNTOS_AHORRO = {FrecuenciaAhorro.ALTA: 2, FrecuenciaAhorro.MEDIA: 1, FrecuenciaAhorro.BAJA: 0}
+
 
 def calcular_puntos(data: AnalisisRequest, porcentaje_gasto: float) -> Puntos:
     # puntos ahorro
     ahorro = PUNTOS_AHORRO[data.frecuencia_ahorro]
-    
+
     # puntos de nivel de endeudamiento
     if data.nivel_endeudamiento < 30:
         endeudamiento = 2
@@ -89,10 +88,10 @@ async def analizar(data: AnalisisRequest) -> AnalisisResponse:
     total_gastos = round(sum(t.valor for t in data.transacciones), 2)
     porcentaje_gasto = round(total_gastos / data.ingreso_mensual * 100, 2)
     indicadores = Indicadores(
+        frecuencia_ahorro=data.frecuencia_ahorro,
         ingreso_mensual=data.ingreso_mensual,
         total_gastos=total_gastos,
         nivel_endeudamiento=data.nivel_endeudamiento,
-        porcentaje_gasto=porcentaje_gasto,
     )
 
     # Puntos, perfil y probabilidad: siempre por reglas.
@@ -106,11 +105,9 @@ async def analizar(data: AnalisisRequest) -> AnalisisResponse:
     if resultado is None:
         categorias = [CATEGORIA_RESPALDO] * len(data.transacciones)
         recomendaciones = [RECOMENDACION_RESPALDO]
-        fuente = "respaldo"
     else:
         categorias = resultado.categorias
         recomendaciones = resultado.recomendaciones
-        fuente = "ia"
 
     return AnalisisResponse(
         perfil_financiero=perfil,
@@ -118,5 +115,4 @@ async def analizar(data: AnalisisRequest) -> AnalisisResponse:
         resumen_gastos=resumir_gastos(data.transacciones, categorias),
         indicadores=indicadores,
         recomendaciones=recomendaciones,
-        fuente=fuente,
     )
