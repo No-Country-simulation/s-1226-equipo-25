@@ -3,9 +3,12 @@ package com.financeai.client;
 import com.financeai.dto.AnalisisFinancieroRequest;
 import com.financeai.dto.AnalisisFinancieroResponse;
 import com.financeai.config.EnvConfig;
+import com.financeai.dto.Indicadores;
 import jakarta.validation.Validator;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -26,12 +29,20 @@ public class InferenciaAiClient {
     }
 
     public AnalisisFinancieroResponse predecir(
-            AnalisisFinancieroRequest request) {
+            AnalisisFinancieroRequest request, Indicadores indicadores) {
+        
+        Map<String, Object> datos = new HashMap<>();
+
+        datos.put("ingreso_mensual", indicadores.getIngresoMensual());
+        datos.put("nivel_endeudamiento", indicadores.getNivelEndeudamiento());
+        datos.put("frecuencia_ahorro", indicadores.getFrecuenciaAhorro());
+        datos.put("transacciones", request.getTransacciones());
+        datos.put("total_gastos", indicadores.getTotalGastos());
 
         AnalisisFinancieroResponse response = restClient.post()
                 .uri("/predict")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
+                .body(datos)
                 .retrieve()
                 .body(AnalisisFinancieroResponse.class);
 
