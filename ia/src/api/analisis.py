@@ -7,5 +7,5 @@ router = APIRouter(tags=["analisis"])
 
 
 @router.post("/resumen-analisis-ia", response_model=AnalisisResponse)
-def resumen_analisis_ia(data: AnalisisRequest) -> AnalisisResponse:
-    return analizar(data)
+async def resumen_analisis_ia(data: AnalisisRequest) -> AnalisisResponse:
+    return await analizar(data)

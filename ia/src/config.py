@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +10,12 @@ class Settings(BaseSettings):
     app_name: str = "FinanceAI IA"
     environment: str = "development"
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8080"]
+
+    # OpenRouter: sin API key el análisis responde con la respuesta de respaldo.
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str = "meta/muse-ember-1.1:free"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_timeout: float = 20.0
 
 
 @lru_cache

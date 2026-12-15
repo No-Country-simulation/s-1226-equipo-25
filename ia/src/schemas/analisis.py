@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -39,9 +40,25 @@ class Indicadores(BaseModel):
     porcentaje_gasto: float
 
 
+class Puntos(BaseModel):
+    """Desglose de los puntos por factor (cada uno 0-2, total 0-6)."""
+
+    ahorro: int
+    endeudamiento: int
+    gasto: int
+
+    @property
+    def total(self) -> int:
+        return self.ahorro + self.endeudamiento + self.gasto
+
+
 class AnalisisResponse(BaseModel):
     indicadores: Indicadores
     perfil_financiero: PerfilFinanciero
     probabilidad: float
     recomendaciones: list[str]
     resumen_gastos: dict[str, float]
+    fuente: Literal["ia", "respaldo"] = Field(
+        description="'ia' si categorías y recomendaciones vienen de OpenRouter; "
+        "'respaldo' si la IA no respondió y se usó la respuesta mínima."
+    )
