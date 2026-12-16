@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { FormularioAnalisis } from "@/modules/financial-analysis/ui/Form";
 
 export default function Inicio() {
@@ -14,7 +15,13 @@ export default function Inicio() {
           </p>
         </div>
         <div className="rounded-md border border-border-subtle bg-surface p-6 shadow-sm">
-          <FormularioAnalisis />
+          <Suspense
+            fallback={
+              <p className="text-sm text-muted">Cargando formulario...</p>
+            }
+          >
+            <FormularioAnalisis />
+          </Suspense>
         </div>
       </main>
     </div>
