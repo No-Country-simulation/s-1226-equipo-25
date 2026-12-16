@@ -3,6 +3,7 @@ package com.financeai.controller;
 import com.financeai.dto.AnalisisFinancieroRequest;
 import com.financeai.dto.AnalisisFinancieroResponse;
 import com.financeai.service.AnalisisFinancieroService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,7 +18,7 @@ public class AnalisisFinancieroController {
     
     @PostMapping
     public AnalisisFinancieroResponse analizarFinanzas(
-    @RequestBody AnalisisFinancieroRequest request){
+    @Valid @RequestBody AnalisisFinancieroRequest request){
         return service.analizar(request);
     }
     

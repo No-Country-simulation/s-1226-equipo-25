@@ -1,0 +1,65 @@
+
+package com.financeai.client;
+
+import com.financeai.dto.AnalisisFinancieroRequest;
+import com.financeai.dto.AnalisisFinancieroResponse;
+import com.financeai.config.EnvConfig;
+import jakarta.validation.Validator;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.ObjectMapper;
+
+@Component
+public class InferenciaAiClient {
+
+    private final RestClient restClient;
+    private final Validator validator;
+
+    public InferenciaAiClient(Validator validator) {
+        this.validator = validator;
+
+        String url = EnvConfig.get("URL_MODEL", "http://localhost:8000");
+
+        System.out.println("URL DEL MODELO: " + url);
+
+        this.restClient = RestClient.builder()
+                .baseUrl(url)
+                .build();
+    }
+
+    public AnalisisFinancieroResponse predecir(AnalisisFinancieroRequest request) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            byte[] body = mapper.writeValueAsBytes(request);
+
+            HttpURLConnection conn = (HttpURLConnection)
+                URI.create(EnvConfig.get("URL_MODEL", "http://localhost:8000")
+                + "/resumen-analisis-ia")
+                .toURL()
+                .openConnection();
+
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setFixedLengthStreamingMode(body.length);
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(body);
+            }
+
+            try (InputStream is = conn.getResponseCode() < 400
+                    ? conn.getInputStream()
+                    : conn.getErrorStream()) {
+
+                return mapper.readValue(is, AnalisisFinancieroResponse.class);
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error al consultar el servicio de IA", e);
+        }
+    }
+}
