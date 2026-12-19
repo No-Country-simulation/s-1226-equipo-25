@@ -6,11 +6,16 @@ import com.financeai.dto.AnalisisFinancieroResponse;
 import com.financeai.config.EnvConfig;
 import com.financeai.dto.ClasificacionTransaccionesRequest;
 import com.financeai.dto.ClasificacionTransaccionesResponse;
+import com.financeai.dto.Transaccion;
+import com.financeai.dto.TransaccionClasificada;
 import jakarta.validation.Validator;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
@@ -29,6 +34,40 @@ public class InferenciaAiClient {
         this.restClient = RestClient.builder()
                 .baseUrl(url)
                 .build();
+    }
+    
+    // FUNCION UNICAMENTE MIENTRAS SE USA STUB
+    private final Map<String, String> clasificaciones = Map.ofEntries(
+        Map.entry("supermercado", "Alimentación"),
+        Map.entry("disco", "Alimentación"),
+        Map.entry("devoto", "Alimentación"),
+        Map.entry("netflix", "Entretenimiento"),
+        Map.entry("spotify", "Entretenimiento"),
+        Map.entry("cine", "Entretenimiento"),
+        Map.entry("farmacia", "Salud"),
+        Map.entry("uber", "Transporte"),
+        Map.entry("nafta", "Transporte"),
+        Map.entry("ute", "Servicios"),
+        Map.entry("antel", "Servicios")
+    );
+    
+    // FUNCION UNICAMENTE MIENTRAS SE USA STUB
+    private String obtenerCategoria(String descripcion) {
+
+        if (descripcion == null || descripcion.isBlank()) {
+            return "Otros";
+        }
+
+        String texto = descripcion.toLowerCase().trim();
+
+        for (Map.Entry<String, String> entry : clasificaciones.entrySet()) {
+
+            if (texto.contains(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+
+        return "Otros";
     }
 
     public AnalisisFinancieroResponse predecir(AnalisisFinancieroRequest request) {
@@ -64,33 +103,25 @@ public class InferenciaAiClient {
     }
     
     public ClasificacionTransaccionesResponse clasificar(ClasificacionTransaccionesRequest request){
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            byte[] body = mapper.writeValueAsBytes(request);
+        // Se implementa un stub mientras esta en desarrollo el script de python
+        List<TransaccionClasificada> clasificaciones = new ArrayList<>();
+        
+        for(Transaccion transaccion : request.getTransacciones()){
+            TransaccionClasificada nuevaTransaccion = new TransaccionClasificada();
+            String categoria = obtenerCategoria(transaccion.getDescripcion());
             
-            HttpURLConnection conn = (HttpURLConnection)
-                URI.create(EnvConfig.get("URL_MODEL", "http://localhost:8000")
-                + "/clasificacion-transacciones-ia")
-                .toURL()
-                .openConnection();
+            nuevaTransaccion.setDescripcion(transaccion.getDescripcion());
+            nuevaTransaccion.setValor(transaccion.getValor());
+            nuevaTransaccion.setCategoria(categoria);
             
-            conn.setRequestMethod("POST");
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setFixedLengthStreamingMode(body.length);
-            
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(body);
-            }
-
-            try (InputStream is = conn.getResponseCode() < 400
-                    ? conn.getInputStream()
-                    : conn.getErrorStream()) {
-
-                return mapper.readValue(is, ClasificacionTransaccionesResponse.class);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Error al consultar el servicio de IA", e);
+            clasificaciones.add(nuevaTransaccion);
         }
+        
+        ClasificacionTransaccionesResponse response =
+        new ClasificacionTransaccionesResponse();
+
+        response.setTransacciones(clasificaciones);
+
+        return response;
     }
 }
