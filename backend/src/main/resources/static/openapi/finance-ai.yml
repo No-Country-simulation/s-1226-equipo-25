@@ -1,0 +1,298 @@
+openapi: 3.0.3
+
+info:
+  title: Finance AI API
+  description: API REST para analizar la salud financiera de los usuarios y clasificar sus transacciones.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+tags:
+  - name: Analisis financiero
+    description: Operaciones para evaluar la salud financiera del usuario.
+  - name: Clasificacion de transacciones
+    description: Operaciones para clasificar gastos automáticamente.
+
+paths:
+
+  /analisis-financiero:
+    post:
+      tags:
+        - Analisis financiero
+      summary: Analizar la salud financiera del usuario
+      description: Recibe información financiera y devuelve un análisis del perfil, indicadores y recomendaciones.
+      operationId: analizarFinanzas
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalisisFinancieroRequest'
+            example:
+              ingreso_mensual: 4500
+              nivel_endeudamiento: 25
+              frecuencia_ahorro: Media
+              transacciones:
+                - descripcion: Supermercado
+                  valor: 420
+                - descripcion: Combustible
+                  valor: 300
+                - descripcion: Streaming
+                  valor: 40
+
+      responses:
+        '200':
+          description: Análisis financiero realizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalisisFinancieroResponse'
+              example:
+                perfil_financiero: En observación
+                probabilidad: 0.82
+                resumen_gastos:
+                  alimentacion: 420
+                  transporte: 300
+                  ocio: 40
+                indicadores:
+                  ingreso_mensual: 4500
+                  total_gastos: 760
+                  nivel_endeudamiento: 25
+                  frecuencia_ahorro: Media
+                recomendaciones:
+                  - Monitorear los gastos recurrentes de entretenimiento.
+                  - Aumentar la reserva financiera mensual.
+
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /clasificacion-transacciones:
+    post:
+      tags:
+        - Clasificacion de transacciones
+      summary: Clasificar transacciones financieras
+      description: Recibe una lista de transacciones y devuelve cada una con su categoría correspondiente.
+      operationId: clasificarTransacciones
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClasificacionTransaccionesRequest'
+            example:
+              transacciones:
+                - descripcion: Supermercado
+                  valor: 420
+                - descripcion: Combustible
+                  valor: 300
+                - descripcion: Netflix
+                  valor: 40
+                - descripcion: Consulta médica
+                  valor: 150
+                - descripcion: Alquiler
+                  valor: 1200
+
+      responses:
+        '200':
+          description: Transacciones clasificadas correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClasificacionTransaccionesResponse'
+              example:
+                transacciones_clasificadas:
+                  - descripcion: Supermercado
+                    valor: 420
+                    categoria: alimentacion
+                  - descripcion: Combustible
+                    valor: 300
+                    categoria: transporte
+                  - descripcion: Netflix
+                    valor: 40
+                    categoria: ocio
+                  - descripcion: Consulta médica
+                    valor: 150
+                    categoria: salud
+                  - descripcion: Alquiler
+                    valor: 1200
+                    categoria: vivienda
+
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+
+  schemas:
+
+    Transaccion:
+      type: object
+      required:
+        - descripcion
+        - valor
+      properties:
+        descripcion:
+          type: string
+          minLength: 1
+          example: Supermercado
+        valor:
+          type: number
+          format: double
+          exclusiveMinimum: true
+          example: 420
+
+    AnalisisFinancieroRequest:
+      type: object
+      required:
+        - ingreso_mensual
+        - nivel_endeudamiento
+        - frecuencia_ahorro
+        - transacciones
+      properties:
+        ingreso_mensual:
+          type: number
+          format: double
+          exclusiveMinimum: true
+          example: 4500
+        nivel_endeudamiento:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 25
+        frecuencia_ahorro:
+          type: string
+          enum:
+            - BAJA
+            - MEDIA
+            - ALTA
+          example: Media
+        transacciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaccion'
+
+    AnalisisFinancieroResponse:
+      type: object
+      properties:
+        perfil_financiero:
+          type: string
+          enum:
+            - Saludable
+            - En observación
+            - En riesgo
+          example: En observación
+        probabilidad:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Confianza estimada del modelo en la clasificación del perfil.
+          example: 0.82
+        resumen_gastos:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+          example:
+            alimentacion: 420
+            transporte: 300
+            ocio: 40
+        indicadores:
+          type: object
+          properties:
+            ingreso_mensual:
+              type: number
+              example: 4500
+            total_gastos:
+              type: number
+              example: 760
+            nivel_endeudamiento:
+              type: number
+              example: 25
+            frecuencia_ahorro:
+              type: string
+              example: Media
+        recomendaciones:
+          type: array
+          items:
+            type: string
+          example:
+            - Monitorear los gastos recurrentes de entretenimiento.
+            - Aumentar la reserva financiera mensual.
+
+    ClasificacionTransaccionesRequest:
+      type: object
+      required:
+        - transacciones
+      properties:
+        transacciones:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Transaccion'
+
+    TransaccionClasificada:
+      type: object
+      properties:
+        descripcion:
+          type: string
+          example: Supermercado
+        valor:
+          type: number
+          example: 420
+        categoria:
+          type: string
+          enum:
+            - alimentacion
+            - transporte
+            - salud
+            - vivienda
+            - educacion
+            - ocio
+            - servicios
+            - otros
+          example: alimentacion
+
+    ClasificacionTransaccionesResponse:
+      type: object
+      properties:
+        transacciones_clasificadas:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransaccionClasificada'
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: VALIDATION_ERROR
+        mensaje:
+          type: string
+          example: El ingreso mensual debe ser mayor a cero.
+        estado:
+          type: integer
+          example: 400

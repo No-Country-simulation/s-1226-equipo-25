@@ -68,6 +68,7 @@ Con la configuración predeterminada del archivo `.env`:
 
 - **API:** `http://localhost:8080`
 - **Endpoint de estado:** `GET http://localhost:8080/`
+- **Endpoint de documentacion proyecto:** `GET http://localhost:8080/docs`
 - **Endpoint de análisis financiero:** `POST http://localhost:8080/analisis-financiero`
 
 El puerto puede cambiarse mediante la variable `PORT`.
