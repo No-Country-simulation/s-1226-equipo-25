@@ -1,0 +1,2 @@
+# Modelos entrenados: no versionar (pesan cientos de MB); se almacenarán en una nube
+data/*.joblib

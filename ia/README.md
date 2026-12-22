@@ -75,3 +75,54 @@ uv run pytest
 uv run ruff check .
 uv run ruff format .
 ```
+
+## Probar el modelo clasificador de gastos
+
+`POST /clasificar-transacciones` usa `data/raw/modelo_clasificador_gastos_v2.joblib`
+(TF-IDF de caracteres + regresión logística): clasifica cada transacción por su **descripción**.
+Otra ruta se configura con `MODELO_CLASIFICADOR_PATH` en `.env`.
+
+El modelo se guardó con el preprocesador `normalizacion_v2.normalizar_descripcion`. Su código está
+en `data/raw/normalizacion_v2.py` y se replica en `src/services/normalizacion.py`; la app lo
+registra como módulo `normalizacion_v2` al cargar el modelo, no hace falta instalarlo.
+
+```bash
+uv run uvicorn src.main:app --port 8000   # el modelo tarda unos segundos en cargar
+```
+
+Prueba desde Swagger en <http://localhost:8000/docs> o con curl:
+
+```bash
+curl -X POST http://localhost:8000/clasificar-transacciones \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transacciones": [
+      {"descripcion": "Uber viaje", "valor": 5000},
+      {"descripcion": "Farmacia Farmacity"}
+    ]
+  }'
+```
+
+**Request:**
+
+| Campo         | Tipo   | Detalle                                                          |
+| ------------- | ------ | ---------------------------------------------------------------- |
+| `descripcion` | texto  | Obligatorio, no vacío. Es lo único que usa el modelo.            |
+| `valor`       | número | Opcional. Se acepta pero el modelo v2 no lo utiliza.             |
+
+**Response** (una entrada por transacción, en el mismo orden):
+
+```json
+{
+  "transacciones": [
+    { "categoria": "Transporte", "probabilidad": 0.9812 },
+    { "categoria": "Salud", "probabilidad": 0.9758 }
+  ]
+}
+```
+
+`categoria` es la de mayor probabilidad (14 categorías posibles) y `probabilidad` su valor.
+Errores: `422` si falta `descripcion` o es inválida, `503` si el modelo no está cargado.
+
+Limitaciones: se entrenó con datos originales y sintéticos, y no está validado para producción.
+Descripciones que no se parecen a las de entrenamiento pueden clasificarse con baja confianza.
