@@ -15,7 +15,7 @@ import lombok.Data;
 public class AnalisisFinancieroRequest {
     
     @NotNull(message = "Ingreso mensual es obligatorio")
-    @Positive(message = "Ingreso mensual debe ser mayor o igual a 0")
+    @Positive(message = "Ingreso mensual debe ser mayor")
     private Integer ingreso_mensual;
     
     @NotNull(message = "Nivel de endeudamiento es obligatorio")

@@ -16,6 +16,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
@@ -23,13 +24,18 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class InferenciaAiClient {
 
+    private final String url;
     private final RestClient restClient;
     private final Validator validator;
 
+    @Autowired
     public InferenciaAiClient(Validator validator) {
-        this.validator = validator;
+        this(validator, EnvConfig.get("URL_MODEL", "http://localhost:8000"));
+    }
 
-        String url = EnvConfig.get("URL_MODEL", "http://localhost:8000");
+    InferenciaAiClient(Validator validator, String url) {
+        this.validator = validator;
+        this.url = url;
 
         this.restClient = RestClient.builder()
                 .baseUrl(url)
@@ -76,8 +82,7 @@ public class InferenciaAiClient {
             byte[] body = mapper.writeValueAsBytes(request);
 
             HttpURLConnection conn = (HttpURLConnection)
-                URI.create(EnvConfig.get("URL_MODEL", "http://localhost:8000")
-                + "/resumen-analisis-ia")
+                URI.create(url + "/resumen-analisis-ia")
                 .toURL()
                 .openConnection();
 
@@ -88,6 +93,12 @@ public class InferenciaAiClient {
 
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(body);
+            }
+            
+            int status = conn.getResponseCode();
+
+            if (status >= 400) {
+                throw new RuntimeException("Error HTTP: " + status);
             }
 
             try (InputStream is = conn.getResponseCode() < 400
