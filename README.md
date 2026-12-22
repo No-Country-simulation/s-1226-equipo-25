@@ -21,6 +21,7 @@ El archivo `.env` debe contener:
 ```env
 PORT=8080
 URL_MODEL=http://localhost:8000
+ALLOWED_URL="http://localhost:3000,https://tufrontend.com" (Las URL deben ir separadas por ",")
 ```
 
 ### Variables disponibles
@@ -29,9 +30,7 @@ URL_MODEL=http://localhost:8000
 |---|---|---|
 | `PORT` | Puerto donde se ejecuta el backend Java | `3000` |
 | `URL_MODEL` | URL del servicio de inferencia de IA desarrollado en Python (FastAPI) | `http://localhost:3000` |
-
-- `PORT` permite cambiar el puerto del servidor backend.
-- `URL_MODEL` define la dirección a la que el backend envía las solicitudes de análisis financiero al servicio de IA.
+| `ALLOWED_URL` | Le da permisos a las URL de hacer consultas al backend | `http://localhost:3000` |
 
 **Importante:** El archivo `.env` contiene configuración local y no debe subirse al repositorio. Se debe versionar únicamente el `.env.example` para que otros desarrolladores puedan crear su propia configuración.
 
@@ -70,6 +69,7 @@ Con la configuración predeterminada del archivo `.env`:
 - **Endpoint de estado:** `GET http://localhost:8080/`
 - **Endpoint de documentacion proyecto:** `GET http://localhost:8080/docs`
 - **Endpoint de análisis financiero:** `POST http://localhost:8080/analisis-financiero`
+- **Endpoint de clasificar transacciones:** `POST http://localhost:8080/clasificacion-transacciones`
 
 El puerto puede cambiarse mediante la variable `PORT`.
 
