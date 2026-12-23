@@ -12,7 +12,12 @@ class Settings(BaseSettings):
     environment: str = "development"
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8080"]
 
-    # Modelo entrenado de clasificación de gastos (por defecto, data/ en la raíz del repo).
+    # URL (Oracle Object Storage) de la que se descarga el modelo al arrancar.
+    # Si falla o no está definida, se usa el archivo local `modelo_clasificador_path`.
+    model_oracle_url: SecretStr | None = None
+    model_oracle_timeout: float = 60.0
+
+    # Copia local del modelo (por defecto, data/ en la raíz del repo).
     modelo_clasificador_path: Path = (
         Path(__file__).resolve().parents[2]
         / "data"

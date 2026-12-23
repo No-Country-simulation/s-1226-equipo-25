@@ -78,14 +78,13 @@ uv run ruff format .
 
 ## Probar el modelo clasificador de gastos
 
-`POST /clasificar-transacciones` usa `data/raw/modelo_clasificador_gastos_v2.joblib`
+`POST /clasificar-transacciones-ia` usa el modelo `modelo_clasificador_gastos_v2.joblib`
 (TF-IDF de caracteres + regresión logística): clasifica cada transacción por su **descripción**.
 
-> **Descarga el modelo antes de levantar la API.** El archivo `modelo_clasificador_gastos_v2.joblib`
-> no se incluye en el repo: descárgalo de la carpeta compartida del equipo y colócalo en
-> `data/raw/` (raíz del repo, no dentro de `ia/`). Otra ruta se configura con
-> `MODELO_CLASIFICADOR_PATH` en `.env`. Sin el archivo la API arranca igual, pero
-> `/clasificar-transacciones` responde `503`.
+> **El modelo se descarga de la nube al arrancar.** Define `MODEL_ORACLE_URL` en `.env` (enlace
+> de Oracle Object Storage al `.joblib`); se guarda en `data/raw/` (o en `MODELO_CLASIFICADOR_PATH`)
+> y se carga en memoria. Si la descarga falla se usa la copia local; si tampoco existe, la API
+> arranca igual pero `/clasificar-transacciones-ia` responde `503`.
 
 El modelo se guardó con el preprocesador `normalizacion_v2.normalizar_descripcion`. Su código está
 en `data/raw/normalizacion_v2.py` y se replica en `src/services/normalizacion.py`; la app lo
@@ -120,14 +119,24 @@ curl -X POST http://localhost:8000/clasificar-transacciones-ia \
 ```json
 {
   "transacciones": [
-    { "descripcion": "Uber viaje", "valor": 5000, "categoria": "Transporte" },
-    { "descripcion": "Farmacia Farmacity", "valor": null, "categoria": "Salud" }
+    { "descripcion": "Uber viaje", "valor": 5000, "categoria": "Transporte",
+      "confianza": 0.91, "nivel_confianza": "ALTA" },
+    { "descripcion": "Farmacia Farmacity", "valor": null, "categoria": "Salud",
+      "confianza": 0.62, "nivel_confianza": "MEDIA" }
   ]
 }
 ```
 
 `descripcion` y `valor` se devuelven tal como se enviaron (`valor` es `null` si no se envió);
-`categoria` es la de mayor probabilidad (14 categorías posibles).
+`categoria` es la de mayor probabilidad (14 categorías posibles) y `confianza` es esa
+probabilidad (0 a 1). `nivel_confianza` la clasifica así:
+
+| Nivel   | Probabilidad  |
+| ------- | ------------- |
+| `BAJA`  | < 0.50        |
+| `MEDIA` | 0.50 a 0.74   |
+| `ALTA`  | >= 0.75       |
+
 Errores: `422` si falta `descripcion` o es inválida, `503` si el modelo no está cargado.
 
 Limitaciones: se entrenó con datos originales y sintéticos, y no está validado para producción.

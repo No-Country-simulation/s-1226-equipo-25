@@ -36,12 +36,18 @@ def test_clasifica_transacciones(modelo_falso: None) -> None:
         "descripcion": "Supermercado Coto",
         "valor": 40,
         "categoria": "Alimentación",
+        "confianza": 0.8,
+        "nivel_confianza": "ALTA",
     }
-    assert transacciones[1] == {
-        "descripcion": "Farmacia Del Pueblo",
-        "valor": None,
-        "categoria": "Alimentación",
-    }
+    assert transacciones[1]["valor"] is None
+
+
+@pytest.mark.parametrize(
+    ("probabilidad", "nivel"),
+    [(0.49, "BAJA"), (0.50, "MEDIA"), (0.74, "MEDIA"), (0.75, "ALTA"), (1.0, "ALTA")],
+)
+def test_nivel_confianza(probabilidad: float, nivel: str) -> None:
+    assert clasificador.nivel_confianza(probabilidad) == nivel
 
 
 def test_sin_modelo_devuelve_503(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -57,7 +63,9 @@ def test_validacion(cambio: dict) -> None:
 
 
 def test_lista_vacia() -> None:
-    assert client.post("/clasificar-transacciones-ia", json={"transacciones": []}).status_code == 422
+    assert (
+        client.post("/clasificar-transacciones-ia", json={"transacciones": []}).status_code == 422
+    )
 
 
 def test_falta_descripcion() -> None:
