@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,6 +11,19 @@ class Settings(BaseSettings):
     app_name: str = "FinanceAI IA"
     environment: str = "development"
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8080"]
+
+    # URL (Oracle Object Storage) de la que se descarga el modelo al arrancar.
+    # Si falla o no está definida, se usa el archivo local `modelo_clasificador_path`.
+    model_oracle_url: SecretStr | None = None
+    model_oracle_timeout: float = 60.0
+
+    # Copia local del modelo (por defecto, data/ en la raíz del repo).
+    modelo_clasificador_path: Path = (
+        Path(__file__).resolve().parents[2]
+        / "data"
+        / "raw"
+        / "modelo_clasificador_gastos_v2.joblib"
+    )
 
     # OpenRouter: sin API key el análisis responde con la respuesta de respaldo.
     openrouter_api_key: SecretStr | None = None
