@@ -28,30 +28,39 @@ def modelo_falso(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_clasifica_transacciones(modelo_falso: None) -> None:
-    response = client.post("/clasificar-transacciones", json=PAYLOAD)
+    response = client.post("/clasificar-transacciones-ia", json=PAYLOAD)
     assert response.status_code == 200
     transacciones = response.json()["transacciones"]
     assert len(transacciones) == 2
-    assert transacciones[0] == {"categoria": "Alimentación", "probabilidad": 0.8}
+    assert transacciones[0] == {
+        "descripcion": "Supermercado Coto",
+        "valor": 40,
+        "categoria": "Alimentación",
+    }
+    assert transacciones[1] == {
+        "descripcion": "Farmacia Del Pueblo",
+        "valor": None,
+        "categoria": "Alimentación",
+    }
 
 
 def test_sin_modelo_devuelve_503(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(clasificador, "_artefacto", None)
-    response = client.post("/clasificar-transacciones", json=PAYLOAD)
+    response = client.post("/clasificar-transacciones-ia", json=PAYLOAD)
     assert response.status_code == 503
 
 
 @pytest.mark.parametrize("cambio", [{"descripcion": ""}, {"valor": "abc"}])
 def test_validacion(cambio: dict) -> None:
     payload = {"transacciones": [{**TX, **cambio}]}
-    assert client.post("/clasificar-transacciones", json=payload).status_code == 422
+    assert client.post("/clasificar-transacciones-ia", json=payload).status_code == 422
 
 
 def test_lista_vacia() -> None:
-    assert client.post("/clasificar-transacciones", json={"transacciones": []}).status_code == 422
+    assert client.post("/clasificar-transacciones-ia", json={"transacciones": []}).status_code == 422
 
 
 def test_falta_descripcion() -> None:
     sin_desc = {"valor": 10}
-    response = client.post("/clasificar-transacciones", json={"transacciones": [sin_desc]})
+    response = client.post("/clasificar-transacciones-ia", json={"transacciones": [sin_desc]})
     assert response.status_code == 422

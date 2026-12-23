@@ -80,7 +80,12 @@ uv run ruff format .
 
 `POST /clasificar-transacciones` usa `data/raw/modelo_clasificador_gastos_v2.joblib`
 (TF-IDF de caracteres + regresión logística): clasifica cada transacción por su **descripción**.
-Otra ruta se configura con `MODELO_CLASIFICADOR_PATH` en `.env`.
+
+> **Descarga el modelo antes de levantar la API.** El archivo `modelo_clasificador_gastos_v2.joblib`
+> no se incluye en el repo: descárgalo de la carpeta compartida del equipo y colócalo en
+> `data/raw/` (raíz del repo, no dentro de `ia/`). Otra ruta se configura con
+> `MODELO_CLASIFICADOR_PATH` en `.env`. Sin el archivo la API arranca igual, pero
+> `/clasificar-transacciones` responde `503`.
 
 El modelo se guardó con el preprocesador `normalizacion_v2.normalizar_descripcion`. Su código está
 en `data/raw/normalizacion_v2.py` y se replica en `src/services/normalizacion.py`; la app lo
@@ -93,7 +98,7 @@ uv run uvicorn src.main:app --port 8000   # el modelo tarda unos segundos en car
 Prueba desde Swagger en <http://localhost:8000/docs> o con curl:
 
 ```bash
-curl -X POST http://localhost:8000/clasificar-transacciones \
+curl -X POST http://localhost:8000/clasificar-transacciones-ia \
   -H "Content-Type: application/json" \
   -d '{
     "transacciones": [
@@ -115,13 +120,14 @@ curl -X POST http://localhost:8000/clasificar-transacciones \
 ```json
 {
   "transacciones": [
-    { "categoria": "Transporte", "probabilidad": 0.9812 },
-    { "categoria": "Salud", "probabilidad": 0.9758 }
+    { "descripcion": "Uber viaje", "valor": 5000, "categoria": "Transporte" },
+    { "descripcion": "Farmacia Farmacity", "valor": null, "categoria": "Salud" }
   ]
 }
 ```
 
-`categoria` es la de mayor probabilidad (14 categorías posibles) y `probabilidad` su valor.
+`descripcion` y `valor` se devuelven tal como se enviaron (`valor` es `null` si no se envió);
+`categoria` es la de mayor probabilidad (14 categorías posibles).
 Errores: `422` si falta `descripcion` o es inválida, `503` si el modelo no está cargado.
 
 Limitaciones: se entrenó con datos originales y sintéticos, y no está validado para producción.

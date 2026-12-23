@@ -52,9 +52,10 @@ def clasificar(request: ClasificacionRequest) -> ClasificacionResponse:
     return ClasificacionResponse(
         transacciones=[
             TransaccionClasificada(
+                descripcion=t.descripcion,
+                valor=t.valor,
                 categoria=clases[p.argmax()],
-                probabilidad=round(float(p.max()), 4),
             )
-            for p in proba
+            for t, p in zip(request.transacciones, proba)
         ]
     )

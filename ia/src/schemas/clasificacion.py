@@ -15,8 +15,9 @@ class ClasificacionRequest(BaseModel):
 
 
 class TransaccionClasificada(BaseModel):
+    descripcion: str
+    valor: float | None = None
     categoria: str
-    probabilidad: float
 
 
 class ClasificacionResponse(BaseModel):
