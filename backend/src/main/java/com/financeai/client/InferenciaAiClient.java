@@ -52,11 +52,16 @@ public class InferenciaAiClient {
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(body);
             }
+            
+            int statusCode = conn.getResponseCode();
+            
+            if(statusCode < 200 || statusCode >= 300){
+                throw new RuntimeException(
+                    "Error en el servicio de inferencia IA. Código HTTP: " + statusCode
+                );
+            }
 
-            try (InputStream is = conn.getResponseCode() < 400
-                    ? conn.getInputStream()
-                    : conn.getErrorStream()) {
-
+            try (InputStream is = conn.getInputStream()){
                 return mapper.readValue(is, AnalisisFinancieroResponse.class);
             }
 
@@ -81,14 +86,15 @@ public class InferenciaAiClient {
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setFixedLengthStreamingMode(body.length);
 
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(body);
+            int statusCode = conn.getResponseCode();
+            
+            if(statusCode < 200 || statusCode >= 300){
+                throw new RuntimeException(
+                    "Error en el servicio de inferencia IA. Código HTTP: " + statusCode
+                );
             }
 
-            try (InputStream is = conn.getResponseCode() < 400
-                    ? conn.getInputStream()
-                    : conn.getErrorStream()) {
-
+            try (InputStream is = conn.getInputStream()){
                 return mapper.readValue(is, ClasificacionTransaccionesResponse.class);
             }
 
