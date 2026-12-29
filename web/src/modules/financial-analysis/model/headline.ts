@@ -48,7 +48,7 @@ export function obtenerTitular(
     };
   }
 
-  if (porcentajeDeuda > 100) {
+  if (porcentajeDeuda >= 100) {
     return {
       titulo: "Tus cuotas superan lo que ganas",
       detalle:
@@ -56,12 +56,9 @@ export function obtenerTitular(
       indicador: "deuda",
     };
   }
-  if (total_gastos > ingreso_mensual) {
-    return {
-      titulo: "Este mes gastas más de lo que ganas",
-      detalle: `Tus gastos son el ${formatearPorcentaje((total_gastos / ingreso_mensual) * 100)} de tu ingreso. Empecemos por un paso a la vez.`,
-      indicador: "gasto",
-    };
-  }
-  return null;
+  return {
+    titulo: "Este mes gastas más de lo que ganas",
+    detalle: `Tus gastos son el ${formatearPorcentaje((total_gastos / ingreso_mensual) * 100)} de tu ingreso. Empecemos por un paso a la vez.`,
+    indicador: "gasto",
+  };
 }
