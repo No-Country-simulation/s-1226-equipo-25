@@ -1,4 +1,3 @@
-
 package com.financeai.service;
 
 import com.financeai.client.InferenciaAiClient;
@@ -12,12 +11,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeoutException;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+@Slf4j
 @Service
 public class ClasificacionTransaccionesService {
 
@@ -29,10 +30,8 @@ public class ClasificacionTransaccionesService {
 
     public ClasificacionTransaccionesService(
             InferenciaAiClient inferenciaAiClient,
-            @Qualifier("inferenciaExecutor")
-            Executor inferenciaExecutor,
-            @Qualifier("progresoScheduler")
-            TaskScheduler progresoScheduler
+            @Qualifier("inferenciaExecutor") Executor inferenciaExecutor,
+            @Qualifier("progresoScheduler") TaskScheduler progresoScheduler
     ) {
         this.inferenciaAiClient = inferenciaAiClient;
         this.inferenciaExecutor = inferenciaExecutor;
@@ -57,8 +56,8 @@ public class ClasificacionTransaccionesService {
                     "Clasificando gastos"
             );
 
-            CompletableFuture<ClasificacionTransaccionesResponse> resultado =
-                    CompletableFuture.supplyAsync(
+            CompletableFuture<ClasificacionTransaccionesResponse> resultado
+                    = CompletableFuture.supplyAsync(
                             () -> clasificar(request),
                             inferenciaExecutor
                     );
@@ -69,8 +68,8 @@ public class ClasificacionTransaccionesService {
                 }
             });
 
-            CompletableFuture<Void> progresoVisual =
-                    contexto.programarEspera();
+            CompletableFuture<Void> progresoVisual
+                    = contexto.programarEspera();
 
             progresoVisual.whenComplete((progreso, error) -> {
                 if (error != null) {
@@ -110,8 +109,8 @@ public class ClasificacionTransaccionesService {
 
             emitter.onError(error -> cancelar());
 
-            emitter.onTimeout(() ->
-                    gestionarError(
+            emitter.onTimeout(()
+                    -> gestionarError(
                             new TimeoutException(
                                     "Tiempo de clasificación agotado"
                             )
@@ -122,8 +121,8 @@ public class ClasificacionTransaccionesService {
         private synchronized CompletableFuture<Void> programarEspera() {
 
             if (cerrado) {
-                CompletableFuture<Void> cancelado =
-                        new CompletableFuture<>();
+                CompletableFuture<Void> cancelado
+                        = new CompletableFuture<>();
 
                 cancelado.cancel(false);
 
@@ -157,8 +156,8 @@ public class ClasificacionTransaccionesService {
                 return;
             }
 
-            ProgresoAnalisisResponse progreso =
-                    new ProgresoAnalisisResponse();
+            ProgresoAnalisisResponse progreso
+                    = new ProgresoAnalisisResponse();
 
             progreso.setEtapa("CLASIFICACION");
             progreso.setEstado(estado);
@@ -204,8 +203,22 @@ public class ClasificacionTransaccionesService {
                 return;
             }
 
+            log.error("Error durante la clasificación", error);
+
+            try {
+                enviarProgreso(
+                        "ERROR",
+                        "Ocurrió un error al clasificar los gastos"
+                );
+
+            } catch (IOException | IllegalStateException e) {
+                log.warn("No se pudo notificar el error al cliente", e);
+                cancelar();
+                return;
+            }
+
             cancelar();
-            emitter.completeWithError(error);
+            emitter.complete();
         }
 
         private synchronized void cancelar() {

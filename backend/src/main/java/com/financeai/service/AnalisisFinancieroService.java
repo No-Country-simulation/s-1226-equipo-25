@@ -13,12 +13,14 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ScheduledFuture;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+@Slf4j
 @Service
 public class AnalisisFinancieroService {
 
@@ -138,6 +140,8 @@ public class AnalisisFinancieroService {
     }
 
     private class ContextoProgreso {
+        
+        private String etapaActual = "CLASIFICACION";
 
         private final SseEmitter emitter;
 
@@ -230,6 +234,8 @@ public class AnalisisFinancieroService {
                             .name("progreso")
                             .data(progreso)
             );
+            
+            etapaActual = etapa;
         }
 
         private synchronized void finalizar(
@@ -262,12 +268,27 @@ public class AnalisisFinancieroService {
 
         private synchronized void gestionarError(Throwable error) {
 
-            if (cerrado) {
-                return;
-            }
+        if (cerrado) {
+            return;
+        }
 
+        log.error("Error durante el análisis", error);
+
+        try {
+            enviarProgreso(
+                    etapaActual,
+                    "ERROR",
+                    "Ocurrió un error al procesar el análisis"
+            );
+
+        } catch (IOException | IllegalStateException e) {
+            log.warn("No se pudo notificar el error al cliente", e);
             cancelar();
-            emitter.completeWithError(error);
+            return;
+        }
+
+        cancelar();
+        emitter.complete();
         }
 
         private synchronized void cancelar() {
@@ -280,9 +301,6 @@ public class AnalisisFinancieroService {
 
             tareas.forEach(tarea -> tarea.cancel(false));
             etapas.forEach(etapa -> etapa.cancel(false));
-
-            tareas.clear();
-            etapas.clear();
         }
     }
 }
