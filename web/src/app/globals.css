@@ -1,52 +1,174 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  --background: #f4f4f5;
-  --surface: #ffffff;
-  --foreground: #18181b;
-  --muted: #52525b;
-  --border: #d4d4d8;
-  --border-subtle: #e4e4e7;
-  --hover: #f4f4f5;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --danger: #b91c1c;
-}
+/*
+ * Design system: tokens de diseño del Figma
+ */
+@theme static {
+  /* Solo existen los colores del design system */
+  --color-*: initial;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: #09090b;
-    --surface: #18181b;
-    --foreground: #f4f4f5;
-    --muted: #a1a1aa;
-    --border: #3f3f46;
-    --border-subtle: #27272a;
-    --hover: #27272a;
-    --primary: #3b82f6;
-    --primary-hover: #60a5fa;
-    --danger: #f87171;
+  /* Neutros */
+  --color-neutral-0: #ffffff;
+  --color-neutral-25: #fcfbfa;
+  --color-neutral-50: #f4f2f0;
+  --color-neutral-100: #eae5e1;
+  --color-neutral-200: #ddd6d0;
+  --color-neutral-400: #8c7866;
+  --color-neutral-600: #6b5d53;
+  --color-neutral-800: #3a2e27;
+  --color-neutral-950: #211a16;
+  --color-neutral-1000: #120d0a;
+
+  /* Marca: solo en degradés y progreso */
+  --color-brown-200: #e0b48e;
+  --color-brown-500: #a9683f;
+  --color-brown-800: #6b3d22;
+  --color-sky-100: #cbe6f8;
+  --color-sky-300: #6db7ee;
+  --color-sky-600: #1f78c4;
+  --color-progreso: #1665af;
+  --color-seleccion: #bfe0f5;
+
+  /* Estados, siempre con ícono y palabra. on-gradient: texto sobre degradé */
+  --color-ok: #1b6b45;
+  --color-ok-on-gradient: #0e4430;
+  --color-ok-100: #e2f3ee;
+  --color-ok-200: #a5dfd2;
+  --color-ok-300: #57c39a;
+  --color-ok-400: #239660;
+  --color-ok-500: #12704a;
+  --color-ok-600: #0a4a30;
+
+  /* Las pantallas usan #b26800, pero no llega a 4,5:1 de contraste */
+  --color-warn: #5c3500;
+  --color-warn-on-gradient: #5c3500;
+  --color-warn-100: #ffebc2;
+  --color-warn-200: #ffd59a;
+  --color-warn-300: #ffc257;
+  --color-warn-400: #fbb01a;
+  --color-warn-500: #f09a0c;
+  --color-warn-600: #d97c06;
+
+  --color-risk: #b42318;
+  --color-risk-on-gradient: #7e120b;
+  --color-risk-100: #fbddd8;
+  --color-risk-200: #f7ada6;
+  --color-risk-300: #f07a68;
+  --color-risk-400: #dc4433;
+  --color-risk-500: #b4241c;
+  --color-risk-600: #7c1210;
+
+  /* Textos. Los títulos usan las utilidades titulo-* */
+  --text-cifra: 2.5rem;
+  --text-cifra--line-height: 1;
+  --text-cifra--letter-spacing: -0.05em;
+  --text-cifra--font-weight: 500;
+
+  --text-destacado: 1.125rem;
+  --text-destacado--line-height: 1.35;
+  --text-destacado--font-weight: 500;
+
+  --text-texto: 1rem;
+  --text-texto--line-height: 1.5;
+
+  --text-ayuda: 0.8125rem;
+  --text-ayuda--line-height: 1.45;
+
+  /* Radios */
+  --radius-bar: 9px;
+  --radius-field: 18px;
+  --radius-notice: 14px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --shadow-button: 0 8px 20px rgba(33, 26, 22, 0.16);
+
+  /* Tamaños */
+  --spacing-button: 58px;
+  --spacing-field: 58px;
+  --spacing-touch-min: 44px;
+
+  /* Movimiento. Respuesta es el valor por defecto de transition-* */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-respiracion: respiracion 9s ease-in-out infinite;
+
+  @keyframes entrada {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes respiracion {
+    50% {
+      transform: scale(1.08);
+    }
   }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-border-subtle: var(--border-subtle);
-  --color-hover: var(--hover);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-titulo: var(--font-crimson-text);
+}
+
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-neutral-25);
+  color: var(--color-neutral-950);
+}
+
+@utility titulo-portada {
+  font-family: var(--font-crimson-text);
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.034em;
+
+  @variant lg {
+    font-size: 4.5rem;
+    letter-spacing: normal;
+  }
+}
+
+@utility titulo-pantalla {
+  font-family: var(--font-crimson-text);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.034em;
+
+  @variant lg {
+    font-size: 4.5rem;
+    letter-spacing: normal;
+  }
+}
+
+@utility titulo-seccion {
+  font-family: var(--font-crimson-text);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* entrada-0, entrada-1...: 70 ms de diferencia entre bloques */
+@utility entrada-* {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: entrada 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(--value(integer) * 70ms);
+  }
+}
+
+/* Margen de 16px en mobile y 56px en desktop */
+@utility contenedor {
+  width: min(100% - 32px, 1328px);
+  margin-inline: auto;
+
+  @variant lg {
+    width: min(100% - 112px, 1328px);
+  }
 }

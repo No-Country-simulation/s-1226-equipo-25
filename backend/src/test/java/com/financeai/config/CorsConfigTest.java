@@ -1,4 +1,3 @@
-
 package com.financeai.config;
 
 import org.junit.jupiter.api.Test;
@@ -16,10 +15,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @WebMvcTest(CorsConfigTest.TestController.class)
 @Import(CorsConfig.class)
 public class CorsConfigTest {
-    
+
     @Autowired
     private MockMvc mockMvc;
-    
+
     @Test
     void permiteOrigenConfigurado() throws Exception {
         mockMvc.perform(
@@ -27,13 +26,36 @@ public class CorsConfigTest {
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
         )
-        .andExpect(status().isOk())
-        .andExpect(header().string(
-                HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
-                "http://localhost:3000"
-        ));
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+                        "http://localhost:3000"
+                ));
     }
-    
+
+    @Test
+    void rechazaOrigenNoPermitido() throws Exception {
+        mockMvc.perform(
+                options("/test")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:5000")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+        )
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist(
+                        HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN
+                ));
+    }
+
+    @Test
+    void rechazaMetodoNoPermitido() throws Exception {
+        mockMvc.perform(
+                options("/test")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:3000")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "TRACE")
+        )
+                .andExpect(status().isForbidden());
+    }
+
     @RestController
     static class TestController {
 

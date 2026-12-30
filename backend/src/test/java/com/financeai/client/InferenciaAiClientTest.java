@@ -1,8 +1,9 @@
-
 package com.financeai.client;
 
 import com.financeai.dto.AnalisisFinancieroRequest;
 import com.financeai.dto.AnalisisFinancieroResponse;
+import com.financeai.dto.ClasificacionTransaccionesRequest;
+import com.financeai.dto.ClasificacionTransaccionesResponse;
 import com.financeai.dto.Transaccion;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -21,8 +22,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 
-
 public class InferenciaAiClientTest {
+
     private WireMockServer wireMockServer;
     private InferenciaAiClient client;
 
@@ -36,12 +37,12 @@ public class InferenciaAiClientTest {
                 "http://localhost:" + wireMockServer.port()
         );
     }
-    
+
     @AfterEach
     void tearDown() {
         wireMockServer.stop();
     }
-    
+
     @Test
     void predecirDevuelveRespuestaCorrectamente() {
         wireMockServer.stubFor(
@@ -51,16 +52,16 @@ public class InferenciaAiClientTest {
                                 .withHeader("Content-Type", "application/json")
                                 .withBody("{}"))
         );
-        
+
         ArrayList<Transaccion> transacciones = new ArrayList<>();
         Transaccion transaccion = new Transaccion();
         transaccion.setDescripcion("Compras supermercado");
         transaccion.setValor(1500.0);
         transacciones.add(transaccion);
 
-        AnalisisFinancieroRequest request =
-                new AnalisisFinancieroRequest();
-        
+        AnalisisFinancieroRequest request
+                = new AnalisisFinancieroRequest();
+
         request.setFrecuencia_ahorro("MEDIA");
         request.setIngreso_mensual(140000);
         request.setNivel_endeudamiento(60.0);
@@ -75,7 +76,7 @@ public class InferenciaAiClientTest {
                         .withHeader("Content-Type", containing("application/json"))
         );
     }
-    
+
     @Test
     void predecirEnviaUnaPeticionPost() {
 
@@ -94,7 +95,7 @@ public class InferenciaAiClientTest {
                 postRequestedFor(urlEqualTo("/resumen-analisis-ia"))
         );
     }
-    
+
     @Test
     void predecirLanzaExcepcionCuandoServidorDevuelveError() {
 
@@ -105,8 +106,8 @@ public class InferenciaAiClientTest {
                                 .withBody("Internal Server Error"))
         );
 
-        AnalisisFinancieroRequest request =
-                new AnalisisFinancieroRequest();
+        AnalisisFinancieroRequest request
+                = new AnalisisFinancieroRequest();
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -114,10 +115,90 @@ public class InferenciaAiClientTest {
         );
 
         assertEquals(
-                "Error al consultar el servicio de IA",
+                "Error en el servicio de inferencia IA. Código HTTP: 500",
                 exception.getMessage()
         );
     }
-    
-    // FALTAN AGREGAR LOS TEST DE CLASIFICAR
+
+    @Test
+    void clasificarDevuelveRespuestaCorrectamente() {
+
+        wireMockServer.stubFor(
+                post(urlEqualTo("/clasificar-transacciones-ia"))
+                        .willReturn(aResponse()
+                                .withStatus(200)
+                                .withHeader("Content-Type", "application/json")
+                                .withBody("""
+                                {
+                                    "transacciones_clasificadas": [
+                                        {
+                                            "descripcion": "Supermercado",
+                                            "valor": 1500.0,
+                                            "categoria": "Alimentacion"
+                                        }
+                                    ]
+                                }
+                                """))
+        );
+
+        ArrayList<Transaccion> transacciones = new ArrayList<>();
+
+        Transaccion transaccion = new Transaccion();
+        transaccion.setDescripcion("Supermercado");
+        transaccion.setValor(1500.0);
+        transacciones.add(transaccion);
+
+        ClasificacionTransaccionesRequest request
+                = new ClasificacionTransaccionesRequest();
+
+        request.setTransacciones(transacciones);
+
+        ClasificacionTransaccionesResponse response
+                = client.clasificar(request);
+
+        assertNotNull(response);
+
+        wireMockServer.verify(
+                postRequestedFor(urlEqualTo("/clasificar-transacciones-ia"))
+                        .withHeader("Content-Type", containing("application/json"))
+        );
+    }
+
+    @Test
+    void clasificarEnviaUnaPeticionPost() {
+
+        wireMockServer.stubFor(
+                post(urlEqualTo("/clasificar-transacciones-ia"))
+                        .willReturn(aResponse()
+                                .withStatus(200)
+                                .withHeader("Content-Type", "application/json")
+                                .withBody("{}"))
+        );
+
+        client.clasificar(new ClasificacionTransaccionesRequest());
+
+        wireMockServer.verify(
+                1,
+                postRequestedFor(urlEqualTo("/clasificar-transacciones-ia"))
+        );
+    }
+
+    @Test
+    void clasificarLanzaExcepcionCuandoServidorDevuelveError() {
+
+        wireMockServer.stubFor(
+                post(urlEqualTo("/clasificar-transacciones-ia"))
+                        .willReturn(aResponse()
+                                .withStatus(500)
+                                .withBody("Internal Server Error"))
+        );
+
+        ClasificacionTransaccionesRequest request
+                = new ClasificacionTransaccionesRequest();
+
+        assertThrows(
+                RuntimeException.class,
+                () -> client.clasificar(request)
+        );
+    }
 }

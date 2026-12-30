@@ -28,6 +28,8 @@ public class TransaccionClasificadaTest {
         transaccionClasificada.setDescripcion("Compras supermercado");
         transaccionClasificada.setValor(3400.0);
         transaccionClasificada.setCategoria("Alimentacion");
+        transaccionClasificada.setConfianza(0.75);
+        transaccionClasificada.setNivel_confianza("MEDIA");
         
         Set<ConstraintViolation<TransaccionClasificada>> violations =
             validator.validate(transaccionClasificada);
@@ -41,6 +43,8 @@ public class TransaccionClasificadaTest {
         transaccionClasificada.setDescripcion("");
         transaccionClasificada.setValor(3400.0);
         transaccionClasificada.setCategoria("Alimentacion");
+        transaccionClasificada.setConfianza(0.75);
+        transaccionClasificada.setNivel_confianza("MEDIA");
         
         Set<ConstraintViolation<TransaccionClasificada>> violations =
             validator.validate(transaccionClasificada);
@@ -54,6 +58,8 @@ public class TransaccionClasificadaTest {
         transaccionClasificada.setDescripcion("Compras supermercado");
         transaccionClasificada.setValor(-100.0);
         transaccionClasificada.setCategoria("Alimentacion");
+        transaccionClasificada.setConfianza(0.75);
+        transaccionClasificada.setNivel_confianza("MEDIA");
         
         Set<ConstraintViolation<TransaccionClasificada>> violations =
             validator.validate(transaccionClasificada);
@@ -67,6 +73,8 @@ public class TransaccionClasificadaTest {
         transaccionClasificada.setDescripcion("Compras supermercado");
         transaccionClasificada.setValor(0.0);
         transaccionClasificada.setCategoria("Alimentacion");
+        transaccionClasificada.setConfianza(0.75);
+        transaccionClasificada.setNivel_confianza("MEDIA");
         
         Set<ConstraintViolation<TransaccionClasificada>> violations =
             validator.validate(transaccionClasificada);
@@ -80,6 +88,23 @@ public class TransaccionClasificadaTest {
         transaccionClasificada.setDescripcion("Compras supermercado");
         transaccionClasificada.setValor(1500.0);
         transaccionClasificada.setCategoria("");
+        transaccionClasificada.setConfianza(0.75);
+        transaccionClasificada.setNivel_confianza("MEDIA");
+        
+        Set<ConstraintViolation<TransaccionClasificada>> violations =
+            validator.validate(transaccionClasificada);
+
+        assertFalse(violations.isEmpty());
+    }
+    
+    @Test
+    void rechazaConfianzaVacia() {
+        TransaccionClasificada transaccionClasificada = new TransaccionClasificada();
+        transaccionClasificada.setDescripcion("Compras supermercado");
+        transaccionClasificada.setValor(1500.0);
+        transaccionClasificada.setCategoria("Alimentacion");
+        transaccionClasificada.setConfianza(null);
+        transaccionClasificada.setNivel_confianza("MEDIA");
         
         Set<ConstraintViolation<TransaccionClasificada>> violations =
             validator.validate(transaccionClasificada);

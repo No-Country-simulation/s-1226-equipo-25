@@ -33,6 +33,8 @@ public class ClasificacionTransaccionesResponseTest {
         transaccion.setCategoria("Alimentacion");
         transaccion.setValor(1500.0);
         transaccion.setDescripcion("Compras supermercado");
+        transaccion.setConfianza(0.75);
+        transaccion.setNivel_confianza("MEDIA");
         
         ArrayList<TransaccionClasificada> transacciones = new ArrayList<>();
         transacciones.add(transaccion);
