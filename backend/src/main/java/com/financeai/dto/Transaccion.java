@@ -15,4 +15,7 @@ public class Transaccion {
     @NotNull(message = "Valor no puede estar vacio")
     @DecimalMin(value = "0.0", inclusive = false, message = "Valor debe ser mayor a 0")
     private Double valor;
+
+    // Opcional: si está ausente o en blanco, el motor la trata como sin clasificar.
+    private String categoria;
 }

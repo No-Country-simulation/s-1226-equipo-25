@@ -3,7 +3,7 @@ openapi: 3.0.3
 info:
   title: Finance AI API
   description: API REST para analizar la salud financiera de los usuarios y clasificar sus transacciones.
-  version: 1.0.0
+  version: 1.1.0
 
 servers:
   - url: http://localhost:8080
@@ -37,10 +37,13 @@ paths:
               transacciones:
                 - descripcion: Supermercado
                   valor: 420
+                  categoria: alimentacion
                 - descripcion: Combustible
                   valor: 300
+                  categoria: transporte
                 - descripcion: Streaming
                   valor: 40
+                  categoria: ocio
 
       responses:
         '200':
@@ -51,7 +54,8 @@ paths:
                 $ref: '#/components/schemas/AnalisisFinancieroResponse'
               example:
                 perfil_financiero: En observación
-                probabilidad: 0.82
+                probabilidad: null
+                motivo: Estás En observación porque el 25% de tu ingreso va a pagar deudas.
                 resumen_gastos:
                   alimentacion: 420
                   transporte: 300
@@ -62,8 +66,7 @@ paths:
                   nivel_endeudamiento: 25
                   frecuencia_ahorro: Media
                 recomendaciones:
-                  - Monitorear los gastos recurrentes de entretenimiento.
-                  - Aumentar la reserva financiera mensual.
+                  - El 25% de tu ingreso va a deudas. Evita sumar cuotas nuevas este mes para que ese número baje.
 
         '400':
           description: Datos de entrada inválidos.
@@ -165,6 +168,27 @@ components:
           exclusiveMinimum: true
           example: 420
 
+    AnalisisTransaccion:
+      type: object
+      required:
+        - descripcion
+        - valor
+      properties:
+        descripcion:
+          type: string
+          minLength: 1
+          example: Supermercado
+        valor:
+          type: number
+          format: double
+          exclusiveMinimum: true
+          example: 420
+        categoria:
+          type: string
+          nullable: true
+          description: Categoría ya clasificada (opcional). Si se omite, es null o queda en blanco, el gasto se agrupa en sin_clasificar.
+          example: ocio
+
     AnalisisFinancieroRequest:
       type: object
       required:
@@ -185,18 +209,26 @@ components:
           example: 25
         frecuencia_ahorro:
           type: string
+          description: Se acepta sin distinción de mayúsculas/minúsculas (Alta, Media, Baja y variantes como ALTA o media).
           enum:
-            - BAJA
-            - MEDIA
-            - ALTA
+            - Alta
+            - Media
+            - Baja
           example: Media
         transacciones:
           type: array
+          minItems: 1
           items:
-            $ref: '#/components/schemas/Transaccion'
+            $ref: '#/components/schemas/AnalisisTransaccion'
 
     AnalisisFinancieroResponse:
       type: object
+      required:
+        - perfil_financiero
+        - motivo
+        - resumen_gastos
+        - indicadores
+        - recomendaciones
       properties:
         perfil_financiero:
           type: string
@@ -209,10 +241,20 @@ components:
           type: number
           minimum: 0
           maximum: 1
-          description: Confianza estimada del modelo en la clasificación del perfil.
-          example: 0.82
+          nullable: true
+          description: Obsoleto en v1.1. El motor determinístico no produce una probabilidad del perfil; siempre devuelve null.
+          example: null
+        motivo:
+          type: string
+          minLength: 1
+          description: Motivo del perfil generado por reglas RN-018.
+          example: Estás En observación porque el 25% de tu ingreso va a pagar deudas.
         resumen_gastos:
           type: object
+          description: >-
+            Totales por categoría normalizada del modelo V2 (alimentacion, deudas y obligaciones financieras,
+            educacion, ocio, impuestos, indumentaria, mascotas, salud, seguros, servicios, tecnologia,
+            transporte, turismo, vivienda) o sin_clasificar para las transacciones sin categoría.
           additionalProperties:
             type: number
             format: double
@@ -234,14 +276,19 @@ components:
               example: 25
             frecuencia_ahorro:
               type: string
+              enum:
+                - Alta
+                - Media
+                - Baja
               example: Media
         recomendaciones:
           type: array
+          minItems: 1
+          maxItems: 3
           items:
             type: string
           example:
-            - Monitorear los gastos recurrentes de entretenimiento.
-            - Aumentar la reserva financiera mensual.
+            - El 25% de tu ingreso va a deudas. Evita sumar cuotas nuevas este mes para que ese número baje.
 
     ClasificacionTransaccionesRequest:
       type: object

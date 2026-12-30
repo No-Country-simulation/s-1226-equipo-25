@@ -26,8 +26,8 @@ public class Indicadores {
     
     @NotNull(message = "Frecuancia de ahorro es obligatorio")
     @Pattern(
-        regexp = "ALTA|MEDIA|BAJA",
-        message = "La frecuencia debe ser ALTA, MEDIA o BAJA"
+        regexp = "Alta|Media|Baja",
+        message = "La frecuencia debe ser Alta, Media o Baja"
     )
     private String frecuencia_ahorro;
 }
