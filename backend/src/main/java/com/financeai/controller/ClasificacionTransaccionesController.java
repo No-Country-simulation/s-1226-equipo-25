@@ -30,7 +30,7 @@ public class ClasificacionTransaccionesController {
     @PostMapping(
         produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
-    public SseEmitter analizarConProgreso(
+    public SseEmitter clasificarConProgreso(
         @Valid @RequestBody ClasificacionTransaccionesRequest request
     ) {
         SseEmitter emitter = new SseEmitter(60000L);

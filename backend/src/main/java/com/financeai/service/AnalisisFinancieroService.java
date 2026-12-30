@@ -1,4 +1,3 @@
-
 package com.financeai.service;
 
 import com.financeai.client.InferenciaAiClient;
@@ -32,10 +31,8 @@ public class AnalisisFinancieroService {
 
     public AnalisisFinancieroService(
             InferenciaAiClient inferenciaAiClient,
-            @Qualifier("inferenciaExecutor")
-            Executor inferenciaExecutor,
-            @Qualifier("progresoScheduler")
-            TaskScheduler progresoScheduler
+            @Qualifier("inferenciaExecutor") Executor inferenciaExecutor,
+            @Qualifier("progresoScheduler") TaskScheduler progresoScheduler
     ) {
         this.inferenciaAiClient = inferenciaAiClient;
         this.inferenciaExecutor = inferenciaExecutor;
@@ -61,8 +58,8 @@ public class AnalisisFinancieroService {
                     "Clasificando gastos"
             );
 
-            CompletableFuture<AnalisisFinancieroResponse> resultado =
-                    CompletableFuture.supplyAsync(
+            CompletableFuture<AnalisisFinancieroResponse> resultado
+                    = CompletableFuture.supplyAsync(
                             () -> analizar(request),
                             inferenciaExecutor
                     );
@@ -73,8 +70,8 @@ public class AnalisisFinancieroService {
                 }
             });
 
-            CompletableFuture<Void> progresoVisual =
-                    simularProgreso(contexto);
+            CompletableFuture<Void> progresoVisual
+                    = simularProgreso(contexto);
 
             progresoVisual.whenComplete((progreso, error) -> {
                 if (error != null) {
@@ -114,8 +111,8 @@ public class AnalisisFinancieroService {
                     "Calculando indicadores"
             );
 
-        }).thenCompose(ignorado ->
-                contexto.programarEtapa(() -> {
+        }).thenCompose(ignorado
+                -> contexto.programarEtapa(() -> {
                     contexto.enviarProgreso(
                             "INDICADORES",
                             "COMPLETADO",
@@ -128,28 +125,29 @@ public class AnalisisFinancieroService {
                             "Generando recomendaciones"
                     );
                 })
-
-        ).thenCompose(ignorado ->
-                contexto.programarEtapa(() -> {})
+        ).thenCompose(ignorado
+                -> contexto.programarEtapa(() -> {
+                })
         );
     }
 
     @FunctionalInterface
     private interface EtapaAccion {
+
         void ejecutar() throws IOException;
     }
 
     private class ContextoProgreso {
-        
+
         private String etapaActual = "CLASIFICACION";
 
         private final SseEmitter emitter;
 
-        private final List<ScheduledFuture<?>> tareas =
-                new ArrayList<>();
+        private final List<ScheduledFuture<?>> tareas
+                = new ArrayList<>();
 
-        private final List<CompletableFuture<Void>> etapas =
-                new ArrayList<>();
+        private final List<CompletableFuture<Void>> etapas
+                = new ArrayList<>();
 
         private boolean cerrado = false;
 
@@ -159,8 +157,8 @@ public class AnalisisFinancieroService {
             emitter.onCompletion(this::cancelar);
             emitter.onError(error -> cancelar());
 
-            emitter.onTimeout(() ->
-                    gestionarError(
+            emitter.onTimeout(()
+                    -> gestionarError(
                             new java.util.concurrent.TimeoutException(
                                     "Tiempo de análisis agotado"
                             )
@@ -171,8 +169,8 @@ public class AnalisisFinancieroService {
         private synchronized CompletableFuture<Void> programarEtapa(
                 EtapaAccion accion
         ) {
-            CompletableFuture<Void> future =
-                    new CompletableFuture<>();
+            CompletableFuture<Void> future
+                    = new CompletableFuture<>();
 
             if (cerrado) {
                 future.cancel(false);
@@ -182,8 +180,8 @@ public class AnalisisFinancieroService {
             etapas.add(future);
 
             try {
-                ScheduledFuture<?> tarea =
-                        progresoScheduler.schedule(() -> {
+                ScheduledFuture<?> tarea
+                        = progresoScheduler.schedule(() -> {
 
                             synchronized (this) {
 
@@ -222,8 +220,8 @@ public class AnalisisFinancieroService {
                 return;
             }
 
-            ProgresoAnalisisResponse progreso =
-                    new ProgresoAnalisisResponse();
+            ProgresoAnalisisResponse progreso
+                    = new ProgresoAnalisisResponse();
 
             progreso.setEtapa(etapa);
             progreso.setEstado(estado);
@@ -234,7 +232,7 @@ public class AnalisisFinancieroService {
                             .name("progreso")
                             .data(progreso)
             );
-            
+
             etapaActual = etapa;
         }
 
@@ -268,27 +266,27 @@ public class AnalisisFinancieroService {
 
         private synchronized void gestionarError(Throwable error) {
 
-        if (cerrado) {
-            return;
-        }
+            if (cerrado) {
+                return;
+            }
 
-        log.error("Error durante el análisis", error);
+            log.error("Error durante el análisis", error);
 
-        try {
-            enviarProgreso(
-                    etapaActual,
-                    "ERROR",
-                    "Ocurrió un error al procesar el análisis"
-            );
+            try {
+                enviarProgreso(
+                        etapaActual,
+                        "ERROR",
+                        "Ocurrió un error al procesar el análisis"
+                );
 
-        } catch (IOException | IllegalStateException e) {
-            log.warn("No se pudo notificar el error al cliente", e);
+            } catch (IOException | IllegalStateException e) {
+                log.warn("No se pudo notificar el error al cliente", e);
+                cancelar();
+                return;
+            }
+
             cancelar();
-            return;
-        }
-
-        cancelar();
-        emitter.complete();
+            emitter.complete();
         }
 
         private synchronized void cancelar() {

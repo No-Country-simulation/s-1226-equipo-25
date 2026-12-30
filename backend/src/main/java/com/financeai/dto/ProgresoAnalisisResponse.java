@@ -1,6 +1,7 @@
 
 package com.financeai.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
@@ -21,6 +22,6 @@ public class ProgresoAnalisisResponse {
     )
     private String estado;
     
-    @NotNull(message = "Mensaje es obligatorio")
+    @NotBlank(message = "Mensaje es obligatorio")
     private String mensaje;
 }

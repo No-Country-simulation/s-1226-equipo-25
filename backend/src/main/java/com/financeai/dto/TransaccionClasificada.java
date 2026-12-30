@@ -14,7 +14,7 @@ public class TransaccionClasificada {
     @NotEmpty(message = "Descripcion no puede estar vacia")
     private String descripcion;
     
-    @NotEmpty(message = "Valor no puede estar vacio")
+    @NotNull(message = "Valor no puede estar vacio")
     @DecimalMin(value = "0.0", inclusive = false, message = "Valor debe ser mayor a 0")
     private Number valor;
     
