@@ -4,6 +4,7 @@ import analisisDesktop from "../assets/gradients/analysis-desktop.webp";
 import analisisMobile from "../assets/gradients/analysis-mobile.webp";
 import errorDesktop from "../assets/gradients/error-desktop.webp";
 import errorMobile from "../assets/gradients/error-mobile.webp";
+import saludableDesktop from "../assets/gradients/healthy-desktop.webp";
 import saludableMobile from "../assets/gradients/healthy-mobile.webp";
 import riesgoDesktop from "../assets/gradients/risk-desktop.webp";
 import riesgoMobile from "../assets/gradients/risk-mobile.webp";
@@ -11,10 +12,6 @@ import observacionDesktop from "../assets/gradients/warning-desktop.webp";
 import observacionMobile from "../assets/gradients/warning-mobile.webp";
 import bienvenidaDesktop from "../assets/gradients/welcome-desktop.webp";
 import bienvenidaMobile from "../assets/gradients/welcome-mobile.webp";
-
-// Provisorio: falta la imagen de Saludable para desktop
-const SALUDABLE_DESKTOP =
-  "linear-gradient(to bottom, transparent 15%, var(--color-neutral-25) 90%), radial-gradient(75% 65% at 55% 5%, var(--color-ok-600), var(--color-ok-400) 50%, var(--color-ok-100) 100%)";
 
 const obtenerUrl = ({ src }: StaticImageData) => `url("${src}")`;
 
@@ -41,7 +38,7 @@ const FONDOS = {
   Saludable: {
     posicion: POSICION_RESULTADO,
     mobile: obtenerUrl(saludableMobile),
-    desktop: SALUDABLE_DESKTOP,
+    desktop: obtenerUrl(saludableDesktop),
   },
   "En observación": {
     posicion: POSICION_RESULTADO,
