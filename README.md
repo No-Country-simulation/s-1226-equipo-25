@@ -6,6 +6,10 @@
 - Maven (opcional, el proyecto incluye Maven Wrapper).
 - Cualquier IDE compatible con Java.
 
+### Ejecución con Docker
+
+- Docker Desktop o Docker Engine con Docker Compose.
+
 ## Configuración de variables de entorno (.env)
 
 El proyecto incluye un archivo `.env.example` con las variables de entorno necesarias para ejecutar el backend.
@@ -58,6 +62,18 @@ En Windows:
 ```cmd
 mvnw.cmd spring-boot:run
 ```
+
+### Desde Docker
+
+Ubicarse en la carpeta que contiene el archivo
+`docker-compose.yml` y ejecutar:
+
+```bash
+docker compose up --build -d
+```
+
+Este comando construye la imagen e inicia el contenedor
+en segundo plano.
 
 ## API
 

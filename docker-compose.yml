@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: ${PORT:-8080}
+      URL_MODEL: ${URL_MODEL:-http://host.docker.internal:8000}
+      ALLOWED_URL: ${ALLOWED_URL:-http://localhost:3000}
