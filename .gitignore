@@ -1,2 +1,6 @@
 # Modelos entrenados: no versionar (pesan cientos de MB); se almacenarán en una nube
 data/*.joblib
+
+# Archivos de configuración de macOS
+.DS_Store
+**/.DS_Store
